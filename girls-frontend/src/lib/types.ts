@@ -46,6 +46,16 @@ export type GirlFullData = {
 		additional_cost: number;
 		name_localized: string;
 	}>;
+	districts: Array<{
+		id: number;
+		name_localized: string;
+		slug: string;
+	}>;
+	metros: Array<{
+		id: number;
+		name_localized: string;
+		slug: string;
+	}>;
 	hair_color_localized: string;
 	ethnicity_localized: string;
 	body_type_localized: string;

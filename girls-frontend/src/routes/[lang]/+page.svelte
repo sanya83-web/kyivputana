@@ -16,8 +16,8 @@
 </script>
 
 <svelte:head>
-    <title>Kyivputana</title>
-    <meta name="description" content="" />
+    <title>{t('homePageMetaTitle')}</title>
+    <meta name="description" content="{t('homePageMetaDescription')}" />
 </svelte:head>
 
 <Filters services={data.services} params={data.params} />
@@ -28,10 +28,16 @@
             {t('totalFound')}: <span class="font-bold"> {data.girls.length}</span>
         </p>
     </div>
+    
+    <h1 class="text-4xl font-bold text-center mb-6">{t('homePageH1')}</h1>
 
     <div class="grid gap-4 md:grid-cols-4">
         {#each data.girls as item (item.id)}
             <Card {...item} />
         {/each}
+    </div>
+
+    <div class="mx-auto mt-8 text-white/90 text-seo">
+        {@html t('homePageText')}
     </div>
 </div>

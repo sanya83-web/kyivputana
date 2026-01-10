@@ -337,6 +337,14 @@ class GirlMetro(GirlMetroBase):
         self.metro.lang = self.lang
         return self.metro.name_localized
 
+    @computed_field
+    def id(self) -> int:
+        return self.metro.id
+
+    @computed_field
+    def slug(self) -> str:
+        return self.metro.slug
+
     class Config:
         from_attributes = True
 
@@ -467,6 +475,100 @@ class DistrictList(BaseModel):
         from_attributes = True
 
 
+class CategoryList(BaseModel):
+    slug: str
+    lang: Lang = Field(default=Lang.UK, exclude=True)
+
+    @computed_field
+    def name_localized(self) -> str:
+        # Use resolve_seo to get the localized name
+        from .seo import load_seo, resolve_seo, get_lang_key
+        
+        lang_key = get_lang_key(self.lang)
+        seo = load_seo("categories", self.slug)
+        resolved = resolve_seo(lang_key, seo.get("translations", {}), self.slug)
+        
+        # Return name as the name, fallback to slug if not available
+        return resolved.get("name", self.slug)
+
+    class Config:
+        from_attributes = True
+
+
+class Category(BaseModel):
+    slug: str
+    lang: Lang = Field(default=Lang.UK, exclude=True)
+    
+    # SEO fields
+    text_ua: Optional[str] = None
+    text_ru: Optional[str] = None
+    text_en: Optional[str] = None
+    meta_title_ua: Optional[str] = None
+    meta_title_ru: Optional[str] = None
+    meta_title_en: Optional[str] = None
+    meta_description_ua: Optional[str] = None
+    meta_description_ru: Optional[str] = None
+    meta_description_en: Optional[str] = None
+    h1_ua: Optional[str] = None
+    h1_ru: Optional[str] = None
+    h1_en: Optional[str] = None
+
+    @computed_field
+    def name_localized(self) -> str:
+        # Use resolve_seo to get the localized name
+        from .seo import load_seo, resolve_seo, get_lang_key
+        
+        lang_key = get_lang_key(self.lang)
+        seo = load_seo("categories", self.slug)
+        resolved = resolve_seo(lang_key, seo.get("translations", {}), self.slug)
+        
+        # Return name as the name, fallback to slug if not available
+        return resolved.get("name", self.slug)
+
+    @computed_field
+    def text_localized(self) -> Optional[str]:
+        if self.lang == Lang.UK:
+            return self.text_ua
+        elif self.lang == Lang.RU:
+            return self.text_ru
+        elif self.lang == Lang.EN:
+            return self.text_en
+        return self.text_ua
+
+    @computed_field
+    def meta_title_localized(self) -> Optional[str]:
+        if self.lang == Lang.UK:
+            return self.meta_title_ua
+        elif self.lang == Lang.RU:
+            return self.meta_title_ru
+        elif self.lang == Lang.EN:
+            return self.meta_title_en
+        return self.meta_title_ua
+
+    @computed_field
+    def meta_description_localized(self) -> Optional[str]:
+        if self.lang == Lang.UK:
+            return self.meta_description_ua
+        elif self.lang == Lang.RU:
+            return self.meta_description_ru
+        elif self.lang == Lang.EN:
+            return self.meta_description_en
+        return self.meta_description_ua
+
+    @computed_field
+    def h1_localized(self) -> Optional[str]:
+        if self.lang == Lang.UK:
+            return self.h1_ua
+        elif self.lang == Lang.RU:
+            return self.h1_ru
+        elif self.lang == Lang.EN:
+            return self.h1_en
+        return self.h1_ua
+
+    class Config:
+        from_attributes = True
+
+
 class GirlDistrictBase(BaseModel):
     girl_id: int
     district_id: int
@@ -482,6 +584,14 @@ class GirlDistrict(GirlDistrictBase):
     def name_localized(self) -> str:
         self.district.lang = self.lang
         return self.district.name_localized
+
+    @computed_field
+    def id(self) -> int:
+        return self.district.id
+
+    @computed_field
+    def slug(self) -> str:
+        return self.district.slug
 
     class Config:
         from_attributes = True

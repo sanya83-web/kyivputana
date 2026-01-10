@@ -31,3 +31,7 @@ export function getMetrosCached<T = unknown>(lang: string) {
 export function getDistrictsCached<T = unknown>(lang: string) {
 	return getCachedList<T>('districts', 'districts', lang);
 }
+
+export function getCategoriesCached<T = unknown>(lang: string) {
+	return getCachedList<T>('categories', 'categories', lang);
+}

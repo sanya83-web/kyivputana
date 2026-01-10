@@ -48,7 +48,7 @@
   <!-- прямой <img>, БЕЗ weserv -->
   <img
     src={norm(main_photo)}
-    alt={name}
+    alt={`${t('prostitute')} ${name}`}
     class="aspect-square w-full object-cover"
     onerror={(e) => 'src' in e.currentTarget && (e.currentTarget.src = '/no_image.jpg')}
   />

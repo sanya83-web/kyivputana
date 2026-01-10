@@ -1,5 +1,5 @@
 import { getJson } from '$lib/api';
-import type { GirlFullData } from '$lib/types.js';
+import type { GirlFullData, GirlsShortData } from '$lib/types.js';
 import {error} from "@sveltejs/kit";
 
 export const load = async (e) => {
@@ -13,5 +13,25 @@ export const load = async (e) => {
 
     if (!data.name) throw error(404, 'Not found');
 
-    return data;
+    // Get girls from the same districts
+    let sameDistrictGirls: GirlsShortData = [];
+    if (data.districts && data.districts.length > 0) {
+        const districtIds = data.districts.map(d => d.id).join(',');
+        const sameDistrictParams = new URLSearchParams({
+            lang: apiLang,
+            district_ids: districtIds,
+            limit: '5'
+        });
+        sameDistrictGirls = await getJson<GirlsShortData>('girls', sameDistrictParams.toString());
+
+        // Filter out the current girl and limit to 4
+        sameDistrictGirls = sameDistrictGirls
+            .filter(girl => girl.id !== parseInt(id))
+            .slice(0, 4);
+    }
+
+    return {
+        ...data,
+        sameDistrictGirls
+    };
 };

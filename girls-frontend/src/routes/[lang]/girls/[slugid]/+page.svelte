@@ -5,6 +5,7 @@
     import Verified from '@lucide/svelte/icons/verified';
     import X from '@lucide/svelte/icons/x';
     import Slider from './Slider.svelte';
+    import Card from '$lib/comps/Card.svelte';
 
     let { data } = $props();
 
@@ -121,6 +122,31 @@
                     {/if}
                 </div>
 
+                <div class="mt-2 flex flex-wrap gap-2 items-center">
+
+                    {#if data.districts.length > 0}
+                        <strong>{t('district')}</strong>
+                        <div class="rounded-sm bg-white/10 px-3 py-2 text-sm font-semibold text-white/75">
+                            <div class="flex gap-1">
+                                {#each data.districts as item (item)}
+                                    <a href={`/${data.lang === 'uk' ? 'ua' : data.lang}/districts/${item.slug}`} class="text-white/75 underline">{item.name_localized}</a>
+                                {/each}
+                            </div>
+                        </div>
+                    {/if}
+
+                    {#if data.metros.length > 0}
+                        <strong>{t('metro')}</strong>
+                        <div class="rounded-sm bg-white/10 px-3 py-2 text-sm font-semibold text-white/75">
+                            <div class="flex gap-1">
+                                {#each data.metros as item (item)}
+                                    <a href={`/${data.lang === 'uk' ? 'ua' : data.lang}/metro/${item.slug}`} class="text-white/75 underline">{item.name_localized}</a>
+                                {/each}
+                            </div>
+                        </div>
+                    {/if}
+                </div>
+
                 <p class="mt-5 text-lg font-semibold">{t('prices')}</p>
 
                 <div class="mt-2 flex divide-x rounded-md bg-white/10">
@@ -188,6 +214,30 @@
             </div>
         </div>
     </div>
+
+    <!-- Same girls from same district block -->
+    {#if data.sameDistrictGirls && data.sameDistrictGirls.length > 0}
+        <div class="mx-auto mt-10 max-w-6xl px-5">
+            <h2 class="mb-6 text-xl font-semibold text-white">
+                {t('sameDistrictGirls')}
+            </h2>
+            <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                {#each data.sameDistrictGirls as girl (girl.id)}
+                    <Card
+                        id={girl.id}
+                        main_photo={girl.main_photo}
+                        name={girl.name}
+                        is_verified={girl.is_verified}
+                        age={girl.age}
+                        height={girl.height}
+                        weight={girl.weight}
+                        min_price={girl.min_price}
+                        slug={girl.slug}
+                    />
+                {/each}
+            </div>
+        </div>
+    {/if}
 </div>
 
 <style lang="postcss">

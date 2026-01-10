@@ -38,6 +38,17 @@ def load_seo(kind: str, slug: str) -> Dict[str, Any]:
         return {}
 
 
+def load_seo_list(kind: str) -> list[str]:
+    """Return all YAML file names (without extension) in BASE_SEO_DIR / kind folder."""
+    try:
+        kind_dir = BASE_SEO_DIR / kind
+        if not kind_dir.exists():
+            return []
+        return [f.stem for f in kind_dir.glob("*.yaml")]
+    except Exception:
+        return []
+
+
 def _empty_or_missing(value: Any) -> bool:
     if value is None:
         return True
@@ -68,5 +79,6 @@ def resolve_seo(lang_key: str, translations: Dict[str, Any], default_name: str) 
         "meta_title": pick("meta_title", fallback_default_name=False),
         "meta_description": pick("meta_description", fallback_default_name=False),
         "text": pick("text", fallback_default_name=False),
+        "name": pick("name", fallback_default_name=True),
     }
 

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from application import models, schemas
 from application.models import Girl
+from application.schemas import calculate_age
 
 
 class SortBy(str, Enum):
@@ -41,6 +42,7 @@ class GirlService:
         service_ids: Optional[list[int]] = None,
         metro_ids: Optional[list[int]] = None,
         district_ids: Optional[list[int]] = None,
+        categories: Optional[list[str]] = None,
         sort_by: SortBy = SortBy.DEFAULT,
     ) -> list[type[Girl]]:
 
@@ -116,6 +118,28 @@ class GirlService:
 
         elif sort_by == SortBy.PRICE_DOWN:
             girls.sort(key=lambda x: x.min_price, reverse=True)
+
+        if categories:
+            filtered_girls = []
+            for girl in girls:
+                age = calculate_age(girl.birth_date)
+                price = girl.min_price
+                
+                # Check each category condition
+                for category in categories:
+                    if category == "cheap" and price <= 2500:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "young" and 18 <= age <= 28:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "mature" and 29 <= age <= 42:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "old" and age >= 43:
+                        filtered_girls.append(girl)
+                        break
+            girls = filtered_girls
 
         return girls
 

@@ -23,6 +23,7 @@
         service_ids?: number[];
         metro_ids?: number[];
         district_ids?: number[];
+        categories?: string[];
     }
 
     interface ServiceItem { id: number; order: number; name_localized: string; slug?: string }
@@ -104,6 +105,14 @@
         );
     }
 
+    function formatCategories(active?: string[]) {
+        return Object.fromEntries(
+            page.data.categories
+                .slice()
+                .map((e) => [e.slug, active?.includes(e.slug) || false])
+        );
+    }
+
     function getFilters() {
         return {
             params: {
@@ -114,6 +123,7 @@
             },
             prices: [params.min_price || 1000, params.max_price || 15000],
             services: formatServices(params.service_ids),
+            categories: formatCategories(params.categories),
             sort: params.sort_by || 'default'
         };
     }
@@ -135,7 +145,10 @@
             ...f,
             services: Object.entries(f.services)
                 .filter((e) => e[1])
-                .map((e) => +e[0])
+                .map((e) => +e[0]),
+            categories: Object.entries(f.categories)
+                .filter((e) => e[1])
+                .map((e) => e[0])
         };
     }
 
@@ -148,7 +161,8 @@
             f.prices[0] === 1000 && f.prices[1] === 15000 &&
             f.sort === 'default' &&
             (!(params.metro_ids?.length)) &&
-            (!(params.district_ids?.length))
+            (!(params.district_ids?.length)) &&
+            (!(params.categories?.length))
         );
     }
 
@@ -181,17 +195,19 @@
             } as Record<string, any>)
         );
         formated.services.forEach((e) => search.append('service_ids', String(e)));
+        formated.categories.forEach((e) => search.append('categories', String(e)));
         if (selectedMetro) search.append('metro_ids', String(selectedMetro));
         if (selectedDistrict && selectedDistrict !== ALL_DISTRICTS) search.append('district_ids', String(selectedDistrict));
         return search;
     }
 
     function redirectTarget(formated: ReturnType<typeof formatFilters>): string | null {
-        if (!isBaseDefaults(formated)) return null;
+        if (!isBaseDefaults(filters)) return null;
         const hasOneService = formated.services.length === 1;
+        const hasOneCategory = formated.categories.length === 1;
         const hasMetro = !!selectedMetro;
         const hasDistrict = !!(selectedDistrict && selectedDistrict !== ALL_DISTRICTS);
-        const activeCount = [hasOneService, hasMetro, hasDistrict].filter(Boolean).length;
+        const activeCount = [hasOneService, hasOneCategory, hasMetro, hasDistrict].filter(Boolean).length;
         if (activeCount !== 1) return null;
 
         const urlLang = page.data.lang === 'uk' ? 'ua' : page.data.lang;
@@ -199,6 +215,12 @@
         if (hasOneService) {
             const svc = services.find((s) => s.id === formated.services[0]);
             if (svc?.slug) return `/${urlLang}/services/${svc.slug}`;
+            return null;
+        }
+        if (hasOneCategory) {
+            const categories = (page.data.categories as any[]) || [];
+            const cat = categories.find((c) => c.slug === formated.categories[0]);
+            if (cat?.slug) return `/${urlLang}/categories/${cat.slug}`;
             return null;
         }
         if (hasMetro && selectedMetro) {
@@ -245,6 +267,8 @@
     let showServices = $state(false);
     let animateServices = $state(true);
     const STORAGE_KEY = 'filters_show_services';
+
+    const urlLang = page.data.lang === 'uk' ? 'ua' : page.data.lang;
 
     onMount(() => {
         try {
@@ -296,6 +320,18 @@
             localStorage.setItem(STORAGE_KEY, showServices ? '1' : '0');
         } catch {}
     }
+
+    const categoriesForFilter = $derived(
+        ((page.data.categories as any[]) || [])
+            .slice()
+            .sort((a, b) => {
+                const order = ['cheap', 'young', 'mature', 'old'];
+                const aIndex = order.indexOf(a.slug);
+                const bIndex = order.indexOf(b.slug);
+                return aIndex - bIndex;
+            })
+    );
+    
 </script>
 
 <div class="mx-auto mt-5 max-w-6xl px-5">
@@ -334,6 +370,7 @@
                         <FilterCheckbox
                                 title={item.name_localized}
                                 value={filters.services[item.id]}
+                                url={`/${urlLang}/services/${item.slug}`}
                                 onChange={(v) => {
                                     filters.services[item.id] = v;   // явное обновление
                                     onFilterChange();                 // навигация/апдейт URL
@@ -343,10 +380,35 @@
                     {/each}
                 </div>
             {/if}
+            <hr>
+            <div class="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+                {#each categoriesForFilter as item (item.slug)}
+                    <FilterCheckbox
+                            title={item.name_localized}
+                            value={filters.categories[item.slug]}
+                            url={`/${urlLang}/categories/${item.slug}`}
+                            onChange={(v) => {
+                                filters.categories[item.slug] = v;   // явное обновление
+                                onFilterChange();                 // навигация/апдейт URL
+                            }}
+                    />
+                {/each}
+            </div>
         </div>
     </div>
 
     <div class="mb-5 mt-5 flex items-center justify-center sm:justify-between flex-col sm:flex-row gap-3">
+        
+        <ul class="hidden">
+            {#each page.data.metros as m}
+                <li><a href={`/${urlLang}/metro/${m.slug}`}>{m.name_localized}</a></li>
+            {/each}
+
+            {#each page.data.districts as m}
+                <li><a href={`/${urlLang}/districts/${m.slug}`}>{m.name_localized}</a></li>
+            {/each}
+        </ul>
+        
         <MetroSelect lines={lines} bind:value={selectedMetro} on:change={(e) => onMetroChange(e.detail.id)} />
         <Select
             class={{ trigger: '', content: '' }}
