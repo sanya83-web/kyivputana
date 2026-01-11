@@ -304,6 +304,46 @@ export const loc = {
 		uk: 'Проститутка',
 		ru: 'Проститутка',
 		en: 'Prostitute'
+	},
+	home: {
+		uk: 'KyivPutana',
+		ru: 'KyivPutana',
+		en: 'KyivPutana'
+	},
+	breadcrumbs_categories: {
+		uk: 'Категорії',
+		ru: 'Категории',
+		en: 'Categories'
+	},
+	breadcrumbs_districts: {
+		uk: 'Райони',
+		ru: 'Районы',
+		en: 'Districts'
+	},
+	breadcrumbs_metro: {
+		uk: 'Метро',
+		ru: 'Метро',
+		en: 'Metro'
+	},
+	breadcrumbs_services: {
+		uk: 'Послуги',
+		ru: 'Услуги',
+		en: 'Services'
+	},
+	breadcrumbs_girls: {
+		uk: 'Дівчата',
+		ru: 'Девушки',
+		en: 'Girls'
+	},
+	breadcrumb_district_suffix: {
+		uk: ' район',
+		ru: ' район',
+		en: ' district'
+	},
+	breadcrumb_metro_prefix: {
+		uk: 'метро ',
+		ru: 'метро ',
+		en: 'metro '
 	}
 };
 

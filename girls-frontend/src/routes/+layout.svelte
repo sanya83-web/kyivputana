@@ -5,6 +5,7 @@
     import '../app.css';
     import { goto } from '$app/navigation';
     import { page } from '$app/state';
+    import Breadcrumbs from '$lib/comps/Breadcrumbs.svelte';
 
 	let { children, data } = $props();
 
@@ -71,6 +72,7 @@
 	</header>
 
 	<main class="grow">
+		<Breadcrumbs />
 		{@render children()}
 	</main>
 
