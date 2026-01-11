@@ -33,6 +33,7 @@ export type GirlFullData = {
 	has_piercing: boolean;
 	is_verified: boolean;
 	id: number;
+	slug: string;
 	photos: Array<{
 		file_url: string;
 		order: number;

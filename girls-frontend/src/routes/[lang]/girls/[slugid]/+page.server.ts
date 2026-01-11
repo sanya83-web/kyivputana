@@ -5,13 +5,14 @@ import {error} from "@sveltejs/kit";
 export const load = async (e) => {
     const routeLang = e.params.lang;
     const slugid = e.params.slugid || '';
-    const match = slugid.match(/-(\d+)$/);
-    const id = match ? match[1] : slugid; // fallback if only id is provided
+    const match = slugid.match(/(.+)-(\d+)$/);
+    const id = match ? match[2] : slugid; // fallback if only id is provided
+    const slug_str = match ? match[1] : slugid;
 
     const apiLang = routeLang === 'ua' ? 'uk' : routeLang;
     const data = await getJson<GirlFullData>(`girls/${id}`, `lang=${apiLang}`);
 
-    if (!data.name) throw error(404, 'Not found');
+    if (!data.name || data.slug !== slug_str) throw error(404, 'Not found');
 
     // Get girls from the same districts
     let sameDistrictGirls: GirlsShortData = [];
