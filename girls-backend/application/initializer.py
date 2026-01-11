@@ -284,24 +284,6 @@ class Initializer:
             resources_dir = Path(__file__).parent.parent / "resources"
             generate_sitemaps(self.db, settings.SITE_BASE_URL, resources_dir)
             logger.info("Sitemaps generated successfully.")
-
-            # Move generated sitemaps to frontend static directory
-            project_root = Path(__file__).parent.parent
-            frontend_static = project_root.parent / "girls-frontend" / "static"
-            #frontend_static.mkdir(parents=True, exist_ok=True)
-
-            filenames = ["sitemap.xml"] + [f"sitemap_{lang}.xml" for lang in LANG_CODES]
-            for fname in filenames:
-                src = resources_dir / fname
-                dst = frontend_static / fname
-                try:
-                    if dst.exists():
-                        dst.unlink()
-                    shutil.copy2(src, dst)
-                    os.remove(src)
-                    logger.info(f"Moved {src} -> {dst}")
-                except Exception as move_err:
-                    logger.error(f"Failed to move {src} to {dst}: {move_err}")
         except Exception as e:
             logger.error(f"Sitemap generation failed: {e}")
 
