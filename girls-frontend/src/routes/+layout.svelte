@@ -24,7 +24,7 @@
 	<link rel="alternate" href="/ua{current_url_without_lang}" hreflang="uk-UA">
 	<link rel="alternate" href="/en{current_url_without_lang}" hreflang="en-UA">
 	<link rel="alternate" href="/ru{current_url_without_lang}" hreflang="x-default">
-	<link rel="canonical" href="{page.url.pathname}">
+	<link rel="canonical" href="{page.url.origin}{page.url.pathname}">
 </svelte:head>
 
 <div class="flex h-full flex-col">
