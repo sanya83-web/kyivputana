@@ -139,6 +139,33 @@ class GirlService:
                     elif category == "old" and age >= 43:
                         filtered_girls.append(girl)
                         break
+                    elif category == "elite" and price >= 5000:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "fit" and girl.weight < 60:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "fat" and girl.weight >= 70:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "tall" and girl.height >= 173:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "short" and girl.height <= 160:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "large-breasts" and girl.breast_size >= 3:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "big-butt" and girl.weight >= 70:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "blonde" and girl.hair_color == models.HairColor.BLONDE:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "brunette" and girl.hair_color == models.HairColor.BRUNETTE:
+                        filtered_girls.append(girl)
+                        break
             girls = filtered_girls
 
         return girls
