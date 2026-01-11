@@ -24,11 +24,14 @@
   // якщо з бека інколи приходить повний URL з IP — нормалізуємо до домену
   function norm(u: string | null | undefined) {
     if (!u) return '/no_image.jpg';
+
+    let host = typeof window !== 'undefined' ? window.location.origin : 'https://kyivputana.com';
+    if (host.startsWith('http://localhost')) host = 'https://kyivputana.com';
     // якщо вже /photos/ — залишаємо
-    if (u.startsWith('/photos/')) return u;
+    if (u.startsWith('/photos/')) return `${host}${u}`;
     // якщо http(s)://.../photos/..., перетворимо на домен
     const i = u.indexOf('/photos/');
-    return i >= 0 ? `${window.location.origin}${u.slice(i)}` : u;
+    return i >= 0 ? `${host}${u.slice(i)}` : u;
   }
 </script>
 

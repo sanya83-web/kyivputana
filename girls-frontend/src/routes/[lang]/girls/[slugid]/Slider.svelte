@@ -20,17 +20,13 @@
 
 	// Нормализуем любой вход (http(s)://.../photos/.. или /photos/..)
 	function norm(u?: string) {
+		if (!u) return '/no_image.jpg';
 
-		//Выдает ошибку из-за SSR (window not found)
-
-		/*if (!u) return `${window.location.origin}/no_image.jpg`;
-		if (u.startsWith('/')) return `${window.location.origin}${u}`;
-		if (u.startsWith('http://') || u.startsWith('https://')) {
-			const i = u.indexOf('/photos/');
-			return i >= 0 ? `${window.location.origin}${u.slice(i)}` : u;
-		}
-		return `${window.location.origin}/no_image.jpg`;*/
-		return u;
+		let host = typeof window !== 'undefined' ? window.location.origin : 'https://kyivputana.com';
+		if (host.startsWith('http://localhost')) host = 'https://kyivputana.com';
+		if (u.startsWith('/photos/')) return `${host}${u}`;
+		const i = u.indexOf('/photos/');
+		return i >= 0 ? `${host}${u.slice(i)}` : u;
 	}
 </script>
 

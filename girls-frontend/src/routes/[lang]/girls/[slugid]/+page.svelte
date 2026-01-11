@@ -9,8 +9,6 @@
 
     let { data } = $props();
 
-    console.log(data);
-
     let showNumber = $state(true);
 
     const t = $derived(createLocale(data.lang));
