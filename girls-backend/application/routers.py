@@ -8,6 +8,7 @@ from application.database import get_db
 from application.models import Lang
 from application.services import GirlService, ServiceService, SortBy, MetroService, DistrictService
 from application.seo import get_lang_key, load_seo, resolve_seo, load_seo_list
+from application.utils import translit
 
 girl_router = APIRouter(prefix="/girls", tags=["girls"])
 
@@ -30,6 +31,7 @@ def get_girls(
         sort_by: SortBy = Query(default=SortBy.DEFAULT),
         skip: int = 0,
         limit: int = 1000,
+        lang: Lang = Query(default=Lang.UK),
         db: Session = Depends(get_db)):
     service = GirlService(db)
     girls = service.get_girls(
@@ -51,7 +53,15 @@ def get_girls(
         categories=categories,
         sort_by=sort_by
     )
-    return girls
+    
+    result = []
+    for girl in girls:
+        girl_schema = schemas.GirlShort.model_validate(girl, from_attributes=True)
+        if lang == Lang.EN:
+            girl_schema.name = translit(girl_schema.name)
+        result.append(girl_schema)
+        
+    return result
 
 
 @girl_router.get("/{girl_id}", response_model=schemas.Girl)
@@ -67,6 +77,9 @@ def get_girl(
 
     girl_schema = schemas.Girl.model_validate(girl, from_attributes=True)
     girl_schema.lang = lang
+
+    if lang == Lang.EN:
+        girl_schema.name = translit(girl_schema.name)
 
     for service in girl_schema.services:
         service.lang = lang
