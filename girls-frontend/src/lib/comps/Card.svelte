@@ -36,7 +36,7 @@
 </script>
 
 <a href={`/${urlLang}/girls/${slug ? `${slug}-` : ''}${id}`} id="card"
-   class="relative cursor-pointer overflow-hidden rounded-md select-none">
+   class="relative cursor-pointer overflow-hidden rounded-md select-none max-w-50 sm:max-w-none mx-auto">
   <div class="absolute top-0 flex w-full justify-between pt-2">
     <div class="rounded-r-sm bg-pink-900/50 p-1 px-3 shadow-md">
       <span class="font-semibold text-white">{name}</span>
@@ -47,8 +47,6 @@
       </div>
     {/if}
   </div>
-
-  <!-- прямой <img>, БЕЗ weserv -->
   <img
     src={norm(main_photo)}
     alt={`${t('prostitute')} ${name}`}
@@ -59,7 +57,7 @@
   <div class="bg-pink-800/20 p-2">
     <div class="flex justify-evenly gap-1">
       {#snippet item(prop: string, value: number)}
-        <p class="flex grow justify-center gap-1 rounded-sm bg-white/10 py-1 text-sm">
+        <p class="flex grow justify-center gap-1 rounded-sm bg-white/10 py-1 text-xs sm:text-sm">
           <span>{prop}</span><span class="font-semibold">{value}</span>
         </p>
       {/snippet}
@@ -67,7 +65,7 @@
       {@render item(`${t('height')}:`, height)}
       {@render item(`${t('weight')}:`, weight)}
     </div>
-    <div class="mt-2 flex justify-center rounded-sm bg-white/10 py-1 text-lg font-semibold">
+    <div class="mt-2 flex justify-center rounded-sm bg-white/10 py-1 text-sm sm:text-lg font-semibold">
       <p>{t('from')} {min_price} {t('uah')}</p>
     </div>
   </div>
