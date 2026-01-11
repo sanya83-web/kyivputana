@@ -365,7 +365,8 @@
                 </Button>
             </div>
             {#if showServices}
-                <div transition:slide={animateServices ? {} : { duration: 0 }} class="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+                <div transition:slide={animateServices ? {} : { duration: 0 }}>
+                    <div class="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
                     {#each services as item (item.id)}
                         <FilterCheckbox
                                 title={item.name_localized}
@@ -376,24 +377,24 @@
                                     onFilterChange();                 // навигация/апдейт URL
                                 }}
                         />
-
                     {/each}
-                </div>
-            {/if}
-            <hr>
-            <div class="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
-                {#each categoriesForFilter as item (item.slug)}
-                    <FilterCheckbox
-                            title={item.name_localized}
-                            value={filters.categories[item.slug]}
-                            url={`/${urlLang}/categories/${item.slug}`}
-                            onChange={(v) => {
+                    </div>
+                    <hr class="mt-4" />
+                    <div class="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+                    {#each categoriesForFilter as item (item.slug)}
+                        <FilterCheckbox
+                                title={item.name_localized}
+                                value={filters.categories[item.slug]}
+                                url={`/${urlLang}/categories/${item.slug}`}
+                                onChange={(v) => {
                                 filters.categories[item.slug] = v;   // явное обновление
                                 onFilterChange();                 // навигация/апдейт URL
                             }}
-                    />
-                {/each}
-            </div>
+                        />
+                    {/each}
+                    </div>
+                </div>
+            {/if}
         </div>
     </div>
 

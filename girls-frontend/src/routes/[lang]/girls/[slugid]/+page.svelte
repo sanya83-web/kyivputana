@@ -11,7 +11,7 @@
 
     console.log(data);
 
-    let showNumber = $state(false);
+    let showNumber = $state(true);
 
     const t = $derived(createLocale(data.lang));
 
@@ -80,22 +80,22 @@
                 </div>
 
                 <div class="mt-5 flex divide-x rounded-md bg-white/10">
-                    <div class="params_main">
-                        <h2>{t('age')}</h2>
+                    <h4 class="params_main">
+                        <div class="title">{t('age')}</div>
                         <p>{data.age}</p>
-                    </div>
-                    <div class="params_main">
-                        <h2>{t('height')}</h2>
+                    </h4>
+                    <h4 class="params_main">
+                        <div class="title">{t('height')}</div>
                         <p>{data.height} cm.</p>
-                    </div>
-                    <div class="params_main">
-                        <h2>{t('weight')}</h2>
+                    </h4>
+                    <h4 class="params_main">
+                        <div class="title">{t('weight')}</div>
                         <p>{data.weight} kg.</p>
-                    </div>
-                    <div class="params_main">
-                        <h2>{t('bustSize')}</h2>
+                    </h4>
+                    <h4 class="params_main">
+                        <div class="title">{t('bustSize')}</div>
                         <p>{data.breast_size} ({data.breast_type_localized})</p>
-                    </div>
+                    </h4>
                 </div>
 
                 <div class="mt-2 flex flex-wrap gap-2">
@@ -147,18 +147,18 @@
                     {/if}
                 </div>
 
-                <p class="mt-5 text-lg font-semibold">{t('prices')}</p>
+                <h2 class="mt-5 text-lg font-semibold">{t('prices')}</h2>
 
                 <div class="mt-2 flex divide-x rounded-md bg-white/10">
                     {#each data.prices as item}
-                        <div class="params_main">
-                            <h2>
+                        <h4 class="params_main">
+                            <div class="title">
                                 {#if item.hours == 8}
                                     {t('night')}
                                 {:else}
                                     {item.hours} {t(getHourKey(item.hours))}
                                 {/if}
-                            </h2>
+                            </div>
 
                             {#if item.old_cost}
                                 <p>{item.current_cost} {t('uah')}</p>
@@ -166,7 +166,7 @@
                             {:else}
                                 <p>{item.current_cost} {t('uah')}</p>
                             {/if}
-                        </div>
+                        </h4>
                     {/each}
                 </div>
 
@@ -175,7 +175,7 @@
                 {/if}
 
                 {#if data.services.length}
-                    <p class="mt-5 text-lg font-semibold">{t('services')}</p>
+                    <h2 class="mt-5 text-lg font-semibold">{t('services')}</h2>
 
                     <table class="mt-2 w-full overflow-hidden rounded-md outline outline-white/20">
                         <thead>
@@ -246,7 +246,7 @@
     .params_main {
         @apply flex grow flex-col items-center justify-center max-md:py-2 md:p-5;
     }
-    .params_main h2 {
+    .params_main .title {
         @apply text-xs font-semibold opacity-60 md:text-sm;
     }
 
