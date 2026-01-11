@@ -80,5 +80,6 @@ def resolve_seo(lang_key: str, translations: Dict[str, Any], default_name: str) 
         "meta_description": pick("meta_description", fallback_default_name=False),
         "text": pick("text", fallback_default_name=False),
         "name": pick("name", fallback_default_name=True),
+        "name_one": pick("name_one", fallback_default_name=False),
     }
 

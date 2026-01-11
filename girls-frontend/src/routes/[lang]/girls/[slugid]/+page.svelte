@@ -103,14 +103,22 @@
                         </div>
                     {/snippet}
 
+                    {#if data.categories && data.categories.length > 0}
+                        {#each data.categories as cat (cat.slug)}
+                            <a
+                                href={`/${data.lang === 'uk' ? 'ua' : data.lang}/categories/${cat.slug}`}
+                                class="rounded-sm bg-pink-500/20 px-3 py-2 text-sm font-semibold text-pink-300 hover:bg-pink-500/30 transition-colors"
+                            >
+                                {cat.name_localized}
+                            </a>
+                        {/each}
+                    {/if}
+
                     {#if data.has_piercing}
                         {@render chip(t('hasPiercing'))}
                     {/if}
                     {#if data.has_tattoo}
                         {@render chip(t('hasTattoo'))}
-                    {/if}
-                    {#if data.hair_color_localized}
-                        {@render chip(data.hair_color_localized)}
                     {/if}
                     {#if data.ethnicity_localized}
                         {@render chip(data.ethnicity_localized)}

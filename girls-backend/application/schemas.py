@@ -720,6 +720,50 @@ class Girl(GirlBase):
         return f"Проститутка {name}, вік {age}, ціна {price_str} грн, метро {metro_name} – kyivputana.com".strip()
 
     @computed_field
+    def categories(self) -> List[dict]:
+        """Return list of category slugs and localized names that apply to this girl."""
+        from .seo import load_seo, resolve_seo, get_lang_key
+        
+        result = []
+        age = self.age
+        min_price = None
+        try:
+            if self.prices:
+                min_price = min(p.current_cost for p in self.prices if p and p.current_cost is not None)
+        except Exception:
+            min_price = None
+        
+        # Define category conditions
+        category_conditions = [
+            ("cheap", min_price is not None and min_price <= 2500),
+            ("young", 18 <= age <= 28),
+            ("mature", 29 <= age <= 42),
+            ("old", age >= 43),
+            ("elite", min_price is not None and min_price >= 5000),
+            ("fit", self.weight < 60),
+            ("fat", self.weight >= 70),
+            ("tall", self.height >= 173),
+            ("short", self.height <= 160),
+            ("large-breasts", self.breast_size >= 3),
+            ("big-butt", self.weight >= 70),
+            ("blonde", self.hair_color == HairColor.BLONDE),
+            ("brunette", self.hair_color == HairColor.BRUNETTE),
+        ]
+        
+        lang_key = get_lang_key(self.lang)
+        
+        for slug, condition in category_conditions:
+            if condition:
+                seo = load_seo("categories", slug)
+                resolved = resolve_seo(lang_key, seo.get("translations", {}), slug)
+                result.append({
+                    "slug": slug,
+                    "name_localized": resolved.get("name_one", slug)
+                })
+        
+        return result
+
+    @computed_field
     def meta_description_localized(self) -> str:
         name = self.name.strip()
         # Metro name localized (first one if available)

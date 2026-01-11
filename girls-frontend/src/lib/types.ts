@@ -63,4 +63,10 @@ export type GirlFullData = {
 	breast_type_localized: string;
 	age: number;
 	description_localized: string;
+	meta_title_localized?: string;
+	meta_description_localized?: string;
+	categories: Array<{
+		slug: string;
+		name_localized: string;
+	}>;
 };
