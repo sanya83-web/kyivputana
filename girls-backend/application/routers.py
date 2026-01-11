@@ -217,6 +217,8 @@ def get_metro(
             metro_schema.meta_description_ua = (
                 f"Повії та індивідуалки на метро {default_name}, Київ. ❤️ Детальні анкети проституток біля метро {default_name} з фото та описом!"
             )
+        if metro_schema.h1_ua == "" or metro_schema.h1_ua == default_name.strip():
+            metro_schema.h1_ua = f"Проститутки метро {default_name}"
     elif lang_key == "ru":
         metro_schema.text_ru = resolved.get("text", metro_schema.text_ru)
         metro_schema.meta_title_ru = resolved.get("meta_title", metro_schema.meta_title_ru)
@@ -231,6 +233,8 @@ def get_metro(
             metro_schema.meta_description_ru = (
                 f"Проститутки и индивидуалки на метро {default_name}, Киев. ❤️ Подробные анкеты шлюх возле метро {default_name} с фото и описанием!"
             )
+        if metro_schema.h1_ru == "" or metro_schema.h1_ru == default_name.strip():
+            metro_schema.h1_ru = f"Проститутки метро {default_name}"
     elif lang_key == "en":
         metro_schema.text_en = resolved.get("text", metro_schema.text_en)
         metro_schema.meta_title_en = resolved.get("meta_title", metro_schema.meta_title_en)
@@ -245,6 +249,8 @@ def get_metro(
             metro_schema.meta_description_en = (
                 f"Prostitutes and individuals at the metro {default_name}, Kyiv. ❤️ Detailed profiles of whores near the metro {default_name} with photos and descriptions!"
             )
+        if metro_schema.h1_en == "" or metro_schema.h1_en == default_name.strip():
+            metro_schema.h1_en = f"Prostitutes {default_name} metro station"
 
     return metro_schema
 
