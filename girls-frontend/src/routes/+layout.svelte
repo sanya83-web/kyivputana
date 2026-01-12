@@ -54,7 +54,7 @@
                         const next = hasPrefix
                             ? cur.replace(/^\/(ua|ru|en)/, '/' + nextPrefix)
                             : `/${nextPrefix}/`;
-                        await goto(next, { invalidateAll: true, noScroll: true });
+                        location.href = next;
                     }}
                     class={{
                         trigger: 'w-16',
