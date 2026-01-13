@@ -13,15 +13,7 @@
 
     const t = $derived(createLocale(data.lang));
 
-    function getHourKey(hours: number) {
-        const lastTwo = hours % 100;
-        const lastOne = hours % 10;
 
-        if (lastTwo >= 11 && lastTwo <= 14) return 'hoursMany';
-        if (lastOne === 1) return 'hoursOne';
-        if (lastOne >= 2 && lastOne <= 4) return 'hoursFew';
-        return 'hoursMany';
-    }
 </script>
 
 <svelte:head>
@@ -162,7 +154,7 @@
                                 {#if item.hours == 8}
                                     {t('night')}
                                 {:else}
-                                    {item.hours} {t(getHourKey(item.hours))}
+                                    {item.hours} {t.p(item.hours, 'hours')}
                                 {/if}
                             </div>
 

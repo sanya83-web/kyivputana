@@ -149,6 +149,21 @@ export const loc = {
 		ru: 'часов',
 		en: 'hours'
 	},
+	yearsOne: {
+		uk: 'рік',
+		ru: 'год',
+		en: 'year'
+	},
+	yearsFew: {
+		uk: 'роки',
+		ru: 'года',
+		en: 'years'
+	},
+	yearsMany: {
+		uk: 'років',
+		ru: 'лет',
+		en: 'years'
+	},
 	hasPiercing: {
 		uk: 'Має пірсинг',
 		ru: 'Имеет пирсинг',
@@ -348,8 +363,32 @@ export const loc = {
 };
 
 export function createLocale(lang: string) {
-	return function (key: keyof typeof loc) {
+	const t = function (key: keyof typeof loc) {
 		// @ts-ignore
 		return loc[key][lang] ?? loc[key]['uk'];
 	};
+
+	t.p = function (count: number, baseKey: string) {
+		if (lang === 'en') {
+			const key = (baseKey + (count === 1 ? 'One' : 'Many')) as keyof typeof loc;
+			return t(key);
+		}
+
+		const lastTwo = count % 100;
+		const lastOne = count % 10;
+
+		let suffix = 'Many';
+		if (lastTwo >= 11 && lastTwo <= 14) {
+			suffix = 'Many';
+		} else if (lastOne === 1) {
+			suffix = 'One';
+		} else if (lastOne >= 2 && lastOne <= 4) {
+			suffix = 'Few';
+		}
+
+		const key = (baseKey + suffix) as keyof typeof loc;
+		return t(key);
+	};
+
+	return t;
 }
