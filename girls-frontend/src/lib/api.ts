@@ -1,4 +1,5 @@
-const BASE = 'http://195.189.227.62:8080';
+export const BACKEND_URL = 'http://195.189.227.62:8080';
+const BASE = BACKEND_URL;
 
 export async function getJson<T>(path: string, params?: string): Promise<T> {
 	const url = `${BASE}/${path}?${params}`;
@@ -30,4 +31,8 @@ export function getMetrosCached<T = unknown>(lang: string) {
 
 export function getDistrictsCached<T = unknown>(lang: string) {
 	return getCachedList<T>('districts', 'districts', lang);
+}
+
+export function getCategoriesCached<T = unknown>(lang: string) {
+	return getCachedList<T>('categories', 'categories', lang);
 }

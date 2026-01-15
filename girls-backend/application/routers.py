@@ -7,7 +7,8 @@ from application import schemas
 from application.database import get_db
 from application.models import Lang
 from application.services import GirlService, ServiceService, SortBy, MetroService, DistrictService
-from application.seo import get_lang_key, load_seo, resolve_seo
+from application.seo import get_lang_key, load_seo, resolve_seo, load_seo_list
+from application.utils import translit
 
 girl_router = APIRouter(prefix="/girls", tags=["girls"])
 
@@ -26,9 +27,11 @@ def get_girls(
         service_ids: List[int] = Query(default=None),
         metro_ids: List[int] = Query(default=None),
         district_ids: List[int] = Query(default=None),
+        categories: List[str] = Query(default=None),
         sort_by: SortBy = Query(default=SortBy.DEFAULT),
         skip: int = 0,
         limit: int = 1000,
+        lang: Lang = Query(default=Lang.UK),
         db: Session = Depends(get_db)):
     service = GirlService(db)
     girls = service.get_girls(
@@ -47,9 +50,18 @@ def get_girls(
         service_ids=service_ids,
         metro_ids=metro_ids,
         district_ids=district_ids,
+        categories=categories,
         sort_by=sort_by
     )
-    return girls
+    
+    result = []
+    for girl in girls:
+        girl_schema = schemas.GirlShort.model_validate(girl, from_attributes=True)
+        if lang == Lang.EN:
+            girl_schema.name = translit(girl_schema.name)
+        result.append(girl_schema)
+        
+    return result
 
 
 @girl_router.get("/{girl_id}", response_model=schemas.Girl)
@@ -65,6 +77,9 @@ def get_girl(
 
     girl_schema = schemas.Girl.model_validate(girl, from_attributes=True)
     girl_schema.lang = lang
+
+    if lang == Lang.EN:
+        girl_schema.name = translit(girl_schema.name)
 
     for service in girl_schema.services:
         service.lang = lang
@@ -119,16 +134,46 @@ def get_service(
         service_schema.meta_title_ua = resolved.get("meta_title", service_schema.meta_title_ua)
         service_schema.meta_description_ua = resolved.get("meta_description", service_schema.meta_description_ua)
         service_schema.h1_ua = resolved.get("h1", service_schema.h1_ua)
+        # Generate from templates if empty
+        title = (service_schema.meta_title_ua or "").strip()
+        desc = (service_schema.meta_description_ua or "").strip()
+        h1_text = resolved.get("h1", service_schema.name_localized)
+        if title == "":
+            service_schema.meta_title_ua = f"{h1_text}. Проститутки з послугою {service_schema.name_localized}, Київ – kyivputana.com"
+        if desc == "":
+            service_schema.meta_description_ua = (
+                f"Проститутки з послугою {service_schema.name_localized}, Київ. ❤️ Детальні анкети повій з фото та інформацією, {h1_text}!"
+            )
     elif lang_key == "ru":
         service_schema.text_ru = resolved.get("text", service_schema.text_ru)
         service_schema.meta_title_ru = resolved.get("meta_title", service_schema.meta_title_ru)
         service_schema.meta_description_ru = resolved.get("meta_description", service_schema.meta_description_ru)
         service_schema.h1_ru = resolved.get("h1", service_schema.h1_ru)
+        # Generate from templates if empty
+        title = (service_schema.meta_title_ru or "").strip()
+        desc = (service_schema.meta_description_ru or "").strip()
+        h1_text = resolved.get("h1", service_schema.name_localized)
+        if title == "":
+            service_schema.meta_title_ru = f"{h1_text}. Проститутки с услугой {service_schema.name_localized}, Киев – kyivputana.com"
+        if desc == "":
+            service_schema.meta_description_ru = (
+                f"Проститутки с услугой {service_schema.name_localized}, Киев. ❤️ Подробные анкеты шлюх с фото и описанием, {h1_text}!"
+            )
     elif lang_key == "en":
         service_schema.text_en = resolved.get("text", service_schema.text_en)
         service_schema.meta_title_en = resolved.get("meta_title", service_schema.meta_title_en)
         service_schema.meta_description_en = resolved.get("meta_description", service_schema.meta_description_en)
         service_schema.h1_en = resolved.get("h1", service_schema.h1_en)
+        # Generate from templates if empty
+        title = (service_schema.meta_title_en or "").strip()
+        desc = (service_schema.meta_description_en or "").strip()
+        h1_text = resolved.get("h1", service_schema.name_localized)
+        if title == "":
+            service_schema.meta_title_en = f"{h1_text}. Prostitutes with service {service_schema.name_localized}, Kyiv – kyivputana.com"
+        if desc == "":
+            service_schema.meta_description_en = (
+                f"Prostitutes with service {service_schema.name_localized}, Kyiv. ❤️ Detailed profiles of prostitutes with photos and information, {h1_text}!"
+            )
 
     return service_schema
 
@@ -185,6 +230,8 @@ def get_metro(
             metro_schema.meta_description_ua = (
                 f"Повії та індивідуалки на метро {default_name}, Київ. ❤️ Детальні анкети проституток біля метро {default_name} з фото та описом!"
             )
+        if metro_schema.h1_ua == "" or metro_schema.h1_ua == default_name.strip():
+            metro_schema.h1_ua = f"Проститутки метро {default_name}"
     elif lang_key == "ru":
         metro_schema.text_ru = resolved.get("text", metro_schema.text_ru)
         metro_schema.meta_title_ru = resolved.get("meta_title", metro_schema.meta_title_ru)
@@ -199,6 +246,8 @@ def get_metro(
             metro_schema.meta_description_ru = (
                 f"Проститутки и индивидуалки на метро {default_name}, Киев. ❤️ Подробные анкеты шлюх возле метро {default_name} с фото и описанием!"
             )
+        if metro_schema.h1_ru == "" or metro_schema.h1_ru == default_name.strip():
+            metro_schema.h1_ru = f"Проститутки метро {default_name}"
     elif lang_key == "en":
         metro_schema.text_en = resolved.get("text", metro_schema.text_en)
         metro_schema.meta_title_en = resolved.get("meta_title", metro_schema.meta_title_en)
@@ -213,6 +262,8 @@ def get_metro(
             metro_schema.meta_description_en = (
                 f"Prostitutes and individuals at the metro {default_name}, Kyiv. ❤️ Detailed profiles of whores near the metro {default_name} with photos and descriptions!"
             )
+        if metro_schema.h1_en == "" or metro_schema.h1_en == default_name.strip():
+            metro_schema.h1_en = f"Prostitutes {default_name} metro station"
 
     return metro_schema
 
@@ -299,3 +350,55 @@ def get_district(
             )
 
     return district_schema
+
+
+categories_router = APIRouter(prefix="/categories", tags=["categories"])
+
+@categories_router.get("/", response_model=List[schemas.CategoryList])
+def get_categories(lang: Lang = Lang.UK):
+    slugs = load_seo_list("categories")
+    
+    categories = []
+    for slug in slugs:
+        category = schemas.CategoryList(slug=slug)
+        category.lang = lang
+        categories.append(category)
+    
+    return categories
+
+
+@categories_router.get("/{slug}", response_model=schemas.Category)
+def get_category(slug: str, lang: Lang = Lang.UK):
+    # Check if category exists
+    slugs = load_seo_list("categories")
+    if slug not in slugs:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
+    
+    # Create category with SEO data
+    category = schemas.Category(slug=slug)
+    category.lang = lang
+    
+    # Load SEO data and populate fields
+    lang_key = get_lang_key(lang)
+    seo = load_seo("categories", slug)
+    resolved = resolve_seo(lang_key, seo.get("translations", {}), slug)
+    
+    # Set SEO fields based on language
+    if lang_key == "ua":
+        category.text_ua = resolved.get("text", category.text_ua)
+        category.meta_title_ua = resolved.get("meta_title", category.meta_title_ua)
+        category.meta_description_ua = resolved.get("meta_description", category.meta_description_ua)
+        category.h1_ua = resolved.get("h1", category.h1_ua)
+    elif lang_key == "ru":
+        category.text_ru = resolved.get("text", category.text_ru)
+        category.meta_title_ru = resolved.get("meta_title", category.meta_title_ru)
+        category.meta_description_ru = resolved.get("meta_description", category.meta_description_ru)
+        category.h1_ru = resolved.get("h1", category.h1_ru)
+    elif lang_key == "en":
+        category.text_en = resolved.get("text", category.text_en)
+        category.meta_title_en = resolved.get("meta_title", category.meta_title_en)
+        category.meta_description_en = resolved.get("meta_description", category.meta_description_en)
+        category.h1_en = resolved.get("h1", category.h1_en)
+    
+    return category
+

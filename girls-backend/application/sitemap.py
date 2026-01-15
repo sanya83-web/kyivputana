@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from .services import ServiceService, MetroService, DistrictService, GirlService
 from .schemas import GirlShort
+from .seo import load_seo_list
 
 
 LANG_CODES: list[str] = ["ua", "ru", "en"]
@@ -30,13 +31,10 @@ def _now_iso() -> str:
 
 def _write_urlset(urls: Iterable[str], target: Path) -> None:
     urlset = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    lastmod_val = _now_iso()
     for u in urls:
         url_el = SubElement(urlset, "url")
         loc_el = SubElement(url_el, "loc")
         loc_el.text = u
-        last_el = SubElement(url_el, "lastmod")
-        last_el.text = lastmod_val
 
     tree = ElementTree(urlset)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -45,13 +43,10 @@ def _write_urlset(urls: Iterable[str], target: Path) -> None:
 
 def _write_sitemap_index(file_urls: Iterable[str], target: Path) -> None:
     idx = Element("sitemapindex", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    lastmod_val = _now_iso()
     for u in file_urls:
         sm_el = SubElement(idx, "sitemap")
         loc_el = SubElement(sm_el, "loc")
         loc_el.text = u
-        last_el = SubElement(sm_el, "lastmod")
-        last_el.text = lastmod_val
 
     tree = ElementTree(idx)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -78,6 +73,7 @@ def generate_sitemaps(db: Session, base_url: str, out_dir: Path) -> None:
     metros = metro_service.get_metros()
     districts = district_service.get_districts()
     girls = girl_service.get_girls(skip=0, limit=100000)
+    categories = load_seo_list("categories")
 
     lang_sitemaps: list[tuple[str, Path]] = []  # (lang_code, file_path)
 
@@ -92,6 +88,9 @@ def generate_sitemaps(db: Session, base_url: str, out_dir: Path) -> None:
         # Districts
         for d in districts:
             urls.append(_join_url(base_url, lang, "districts", d.slug))
+        # Categories
+        for c in categories:
+            urls.append(_join_url(base_url, lang, "categories", c))
         # Girls (slug-id)
         for g in girls:
             gs = GirlShort.model_validate(g, from_attributes=True)

@@ -1,10 +1,10 @@
 from datetime import date
 from typing import Optional, List
-import re
 
 from pydantic import BaseModel, computed_field, Field
 
 from .models import HairColor, Ethnicity, BodyType, BreastType, Lang, Branch
+from .utils import slugify
 
 
 def calculate_age(birth_date: date) -> int:
@@ -337,6 +337,14 @@ class GirlMetro(GirlMetroBase):
         self.metro.lang = self.lang
         return self.metro.name_localized
 
+    @computed_field
+    def id(self) -> int:
+        return self.metro.id
+
+    @computed_field
+    def slug(self) -> str:
+        return self.metro.slug
+
     class Config:
         from_attributes = True
 
@@ -467,6 +475,100 @@ class DistrictList(BaseModel):
         from_attributes = True
 
 
+class CategoryList(BaseModel):
+    slug: str
+    lang: Lang = Field(default=Lang.UK, exclude=True)
+
+    @computed_field
+    def name_localized(self) -> str:
+        # Use resolve_seo to get the localized name
+        from .seo import load_seo, resolve_seo, get_lang_key
+        
+        lang_key = get_lang_key(self.lang)
+        seo = load_seo("categories", self.slug)
+        resolved = resolve_seo(lang_key, seo.get("translations", {}), self.slug)
+        
+        # Return name as the name, fallback to slug if not available
+        return resolved.get("name", self.slug)
+
+    class Config:
+        from_attributes = True
+
+
+class Category(BaseModel):
+    slug: str
+    lang: Lang = Field(default=Lang.UK, exclude=True)
+    
+    # SEO fields
+    text_ua: Optional[str] = None
+    text_ru: Optional[str] = None
+    text_en: Optional[str] = None
+    meta_title_ua: Optional[str] = None
+    meta_title_ru: Optional[str] = None
+    meta_title_en: Optional[str] = None
+    meta_description_ua: Optional[str] = None
+    meta_description_ru: Optional[str] = None
+    meta_description_en: Optional[str] = None
+    h1_ua: Optional[str] = None
+    h1_ru: Optional[str] = None
+    h1_en: Optional[str] = None
+
+    @computed_field
+    def name_localized(self) -> str:
+        # Use resolve_seo to get the localized name
+        from .seo import load_seo, resolve_seo, get_lang_key
+        
+        lang_key = get_lang_key(self.lang)
+        seo = load_seo("categories", self.slug)
+        resolved = resolve_seo(lang_key, seo.get("translations", {}), self.slug)
+        
+        # Return name as the name, fallback to slug if not available
+        return resolved.get("name", self.slug)
+
+    @computed_field
+    def text_localized(self) -> Optional[str]:
+        if self.lang == Lang.UK:
+            return self.text_ua
+        elif self.lang == Lang.RU:
+            return self.text_ru
+        elif self.lang == Lang.EN:
+            return self.text_en
+        return self.text_ua
+
+    @computed_field
+    def meta_title_localized(self) -> Optional[str]:
+        if self.lang == Lang.UK:
+            return self.meta_title_ua
+        elif self.lang == Lang.RU:
+            return self.meta_title_ru
+        elif self.lang == Lang.EN:
+            return self.meta_title_en
+        return self.meta_title_ua
+
+    @computed_field
+    def meta_description_localized(self) -> Optional[str]:
+        if self.lang == Lang.UK:
+            return self.meta_description_ua
+        elif self.lang == Lang.RU:
+            return self.meta_description_ru
+        elif self.lang == Lang.EN:
+            return self.meta_description_en
+        return self.meta_description_ua
+
+    @computed_field
+    def h1_localized(self) -> Optional[str]:
+        if self.lang == Lang.UK:
+            return self.h1_ua
+        elif self.lang == Lang.RU:
+            return self.h1_ru
+        elif self.lang == Lang.EN:
+            return self.h1_en
+        return self.h1_ua
+
+    class Config:
+        from_attributes = True
+
+
 class GirlDistrictBase(BaseModel):
     girl_id: int
     district_id: int
@@ -482,6 +584,14 @@ class GirlDistrict(GirlDistrictBase):
     def name_localized(self) -> str:
         self.district.lang = self.lang
         return self.district.name_localized
+
+    @computed_field
+    def id(self) -> int:
+        return self.district.id
+
+    @computed_field
+    def slug(self) -> str:
+        return self.district.slug
 
     class Config:
         from_attributes = True
@@ -532,6 +642,10 @@ class Girl(GirlBase):
     breast_type: BreastType = Field(exclude=True)
 
     @computed_field
+    def slug(self) -> str:
+        return slugify(self.name)
+
+    @computed_field
     def hair_color_localized(self) -> str:
         return self.hair_color.get_translation(self.lang)
 
@@ -580,15 +694,74 @@ class Girl(GirlBase):
 
         price_str = str(min_price) if min_price is not None else ""
 
+        # Metro name localized (first one if available)
+        metro_name = None
+        try:
+            if self.metros:
+                gm = self.metros[0]
+                # Ensure nested lang if not set (router also sets it explicitly)
+                try:
+                    gm.lang = self.lang  # type: ignore[attr-defined]
+                except Exception:
+                    pass
+                # GirlMetro exposes name_localized via nested Metro
+                metro_name = getattr(gm, "name_localized", None)
+        except Exception:
+            metro_name = None
+
         if self.lang == Lang.RU:
-            # Проститутка [Имя], возраст [цифра возраста], цена [цена] грн – kyivputana.com
-            return f"Проститутка {name}, возраст {age}, цена {price_str} грн – kyivputana.com".strip()
+            # Проститутка [Имя], возраст [цифра возраста], цена [цена] грн, метро [метро] – kyivputana.com
+            return f"Проститутка {name}, возраст {age}, цена {price_str} грн, метро {metro_name} – kyivputana.com".strip()
         elif self.lang == Lang.EN:
-            # Prostitute [Name], age [age], price [price] UAH – kyivputana.com
-            return f"Prostitute {name}, age {age}, price {price_str} UAH – kyivputana.com".strip()
+            # Prostitute [Name], age [age], price [price] UAH, metro [metro] – kyivputana.com
+            return f"Prostitute {name}, age {age}, price {price_str} UAH, metro {metro_name} – kyivputana.com".strip()
         # UA by default
-        # Проститутка [Ім'я], вік [цифра віку], ціна [ціна] грн – kyivputana.com
-        return f"Проститутка {name}, вік {age}, ціна {price_str} грн – kyivputana.com".strip()
+        # Проститутка [Ім'я], вік [цифра віку], ціна [ціна] грн, метро [метро] – kyivputana.com
+        return f"Проститутка {name}, вік {age}, ціна {price_str} грн, метро {metro_name} – kyivputana.com".strip()
+
+    @computed_field
+    def categories(self) -> List[dict]:
+        """Return list of category slugs and localized names that apply to this girl."""
+        from .seo import load_seo, resolve_seo, get_lang_key
+        
+        result = []
+        age = self.age
+        min_price = None
+        try:
+            if self.prices:
+                min_price = min(p.current_cost for p in self.prices if p and p.current_cost is not None)
+        except Exception:
+            min_price = None
+        
+        # Define category conditions
+        category_conditions = [
+            ("cheap", min_price is not None and min_price <= 2500),
+            ("young", 18 <= age <= 28),
+            ("mature", 29 <= age <= 42),
+            ("old", age >= 43),
+            ("elite", min_price is not None and min_price >= 5000),
+            ("fit", self.weight < 60),
+            ("fat", self.weight >= 70),
+            ("tall", self.height >= 173),
+            ("short", self.height <= 160),
+            ("large-breasts", self.breast_size >= 3),
+            ("big-butt", self.weight >= 70),
+            ("blonde", self.hair_color == HairColor.BLONDE),
+            ("brunette", self.hair_color == HairColor.BRUNETTE),
+        ]
+        
+        lang_key = get_lang_key(self.lang)
+        
+        for slug, condition in category_conditions:
+            if condition:
+                seo = load_seo("categories", slug)
+                resolved = resolve_seo(lang_key, seo.get("translations", {}), slug)
+                result.append({
+                    "slug": slug,
+                    "name_localized": resolved.get("name_one", slug)
+                })
+        
+        return result
 
     @computed_field
     def meta_description_localized(self) -> str:
@@ -608,6 +781,20 @@ class Girl(GirlBase):
         except Exception:
             metro_name = None
 
+        district_name = None
+        try:
+            if self.districts:
+                gd = self.districts[0]
+                # Ensure nested lang if not set (router also sets it explicitly)
+                try:
+                    gd.lang = self.lang  # type: ignore[attr-defined]
+                except Exception:
+                    pass
+                # GirlDistrict exposes name_localized via nested District
+                district_name = getattr(gd, "name_localized", None)
+        except Exception:
+            district_name = None
+
         # Determine minimal price if available
         min_price = None
         try:
@@ -619,22 +806,22 @@ class Girl(GirlBase):
         price_str = str(min_price) if min_price is not None else ""
 
         if self.lang == Lang.RU:
-            # Интим услуги от проститутки [Имя], возле метро [Привязанная станция метро], Киев. ❤️ Цена от [цена] грн. Подробная анкета, дополнительные услуги, фотографии.
-            near_part = f"возле метро {metro_name}, " if metro_name else ""
+            # Интим услуги от проститутки [Имя], [Район] район, Киев. ❤️ Цена от [цена] грн. Подробная анкета, дополнительные секс услуги, фотографии.
+            near_part = f"{district_name} район, " if district_name else ""
             return (
-                f"Интим услуги от проститутки {name}, {near_part}Киев. ❤️ Цена от {price_str} грн. Подробная анкета, дополнительные услуги, фотографии."
+                f"Интим услуги от проститутки {name}, {near_part}Киев. ❤️ Цена от {price_str} грн. Подробная анкета, дополнительные секс услуги, фотографии."
             ).strip()
         elif self.lang == Lang.EN:
-            # Intimate services from prostitute [Name], near metro [Tied metro station], Kyiv. ❤️ Price from [price] UAH. Detailed profile, additional services, photos.
-            near_part = f"near metro {metro_name}, " if metro_name else ""
+            # Intimate services from prostitute [Name], [District] district, Kyiv. ❤️ Price from [price] UAH. Detailed profile, additional sex services, photos.
+            near_part = f"{district_name} district, " if district_name else ""
             return (
-                f"Intimate services from prostitute {name}, {near_part}Kyiv. ❤️ Price from {price_str} UAH. Detailed profile, additional services, photos."
+                f"Intimate services from prostitute {name}, {near_part}Kyiv. ❤️ Price from {price_str} UAH. Detailed profile, additional sex services, photos."
             ).strip()
         # UA by default
-        # Інтим послуги від повії [Ім'я], біля метро [Прив'язана станція метро], Київ. ❤️ Ціна від [ціна] грн. Детальна анкета, додаткові послуги, фотографії.
-        near_part = f"біля метро {metro_name}, " if metro_name else ""
+        # Інтим послуги від повії [Ім'я], [Район] район, Київ. ❤️ Ціна від [ціна] грн. Детальна анкета, додаткові секс послуги, фотографії.
+        near_part = f"{district_name} район, " if district_name else ""
         return (
-            f"Інтим послуги від повії {name}, {near_part}Київ. ❤️ Ціна від {price_str} грн. Детальна анкета, додаткові послуги, фотографії."
+            f"Інтим послуги від повії {name}, {near_part}Київ. ❤️ Ціна від {price_str} грн. Детальна анкета, додаткові секс послуги, фотографії."
         ).strip()
 
     class Config:
@@ -669,18 +856,7 @@ class GirlShort(BaseModel):
 
     @computed_field
     def slug(self) -> str:
-        s = self.name.strip().lower()
-        table = {
-            'а':'a','б':'b','в':'v','г':'h','ґ':'g','д':'d','е':'e','ё':'yo','є':'ye','ж':'zh','з':'z','и':'i','і':'i','ї':'yi','й':'y',
-            'к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch',
-            'ы':'y','ь':'','ъ':'','э':'e','ю':'yu','я':'ya'
-        }
-        s = ''.join(table.get(ch, ch) for ch in s)
-        s = s.replace('/', ' ')
-        s = re.sub(r"[^a-z0-9\s-]", '', s)
-        s = re.sub(r"\s+", '-', s)
-        s = re.sub(r"-+", '-', s).strip('-')
-        return s
+        return slugify(self.name)
 
     class Config:
         from_attributes = True

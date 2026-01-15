@@ -4,11 +4,12 @@
 	interface Props {
 		title: string;
 		value: boolean;
+		url: string;
 		class?: string;
 		onChange?: (value: boolean) => void;
 	}
 
-	let { title, value = $bindable(), class: className, onChange }: Props = $props();
+	let { title, value = $bindable(), class: className, onChange, url}: Props = $props();
 
 	function handleClick() {
 		const newValue = !value;
@@ -23,5 +24,5 @@
 <!-- Убираем все автоматические привязки и контролируем клик вручную -->
 <label class={['flex items-center gap-2 cursor-pointer', className]} on:click|preventDefault={handleClick}>
 	<Checkbox checked={value} />
-	<span>{title}</span>
+	<a href={url}>{title}</a>
 </label>

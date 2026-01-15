@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from application import models, schemas
 from application.models import Girl
+from application.schemas import calculate_age
 
 
 class SortBy(str, Enum):
@@ -41,6 +42,7 @@ class GirlService:
         service_ids: Optional[list[int]] = None,
         metro_ids: Optional[list[int]] = None,
         district_ids: Optional[list[int]] = None,
+        categories: Optional[list[str]] = None,
         sort_by: SortBy = SortBy.DEFAULT,
     ) -> list[type[Girl]]:
 
@@ -116,6 +118,55 @@ class GirlService:
 
         elif sort_by == SortBy.PRICE_DOWN:
             girls.sort(key=lambda x: x.min_price, reverse=True)
+
+        if categories:
+            filtered_girls = []
+            for girl in girls:
+                age = calculate_age(girl.birth_date)
+                price = girl.min_price
+                
+                # Check each category condition
+                for category in categories:
+                    if category == "cheap" and price <= 2500:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "young" and 18 <= age <= 28:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "mature" and 29 <= age <= 42:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "old" and age >= 43:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "elite" and price >= 5000:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "fit" and girl.weight < 60:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "fat" and girl.weight >= 70:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "tall" and girl.height >= 173:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "short" and girl.height <= 160:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "large-breasts" and girl.breast_size >= 3:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "big-butt" and girl.weight >= 70:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "blonde" and girl.hair_color == models.HairColor.BLONDE:
+                        filtered_girls.append(girl)
+                        break
+                    elif category == "brunette" and girl.hair_color == models.HairColor.BRUNETTE:
+                        filtered_girls.append(girl)
+                        break
+            girls = filtered_girls
 
         return girls
 
